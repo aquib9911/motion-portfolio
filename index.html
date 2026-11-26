@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riya Kapoor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#f1f1f3;
+  --surface:#fcfcfd;
+  --ink:#1b202a;
+  --ink-2:#3c4048;
+  --muted:#8a919e;
+  --accent:#eb495b;
+  --accent-soft:rgba(235,73,91,.1);
+  --green:#66bb6a;
+  --radius-xl:32px;
+  --radius-lg:28px;
+  --shadow-soft:0 .8px 1.4px -.1px rgba(0,0,0,.01),0 2.4px 4.3px -.25px rgba(0,0,0,.02),0 6.4px 11.5px -.4px rgba(0,0,0,.04),0 20px 36px -.5px rgba(0,0,0,.09);
+  --shadow-btn:0 .8px .6px -.4px rgba(0,0,0,.15),0 1.9px 1.5px -.9px rgba(0,0,0,.15),0 3.6px 2.9px -1.3px rgba(0,0,0,.15),0 6.4px 5px -1.7px rgba(0,0,0,.14),0 11px 8.8px -2.1px rgba(0,0,0,.14),0 20px 16px -2.6px rgba(0,0,0,.12),0 40px 32px -3px rgba(0,0,0,.1);
+  --shadow-float:0 .7px 2px 0 rgba(0,0,0,0),0 1.8px 5.4px 0 rgba(0,0,0,.01),0 3.6px 10.9px 0 rgba(0,0,0,.02),0 6.9px 20.6px 0 rgba(0,0,0,.03),0 13.6px 41px 0 rgba(0,0,0,.07),0 30px 90px 0 rgba(0,0,0,.15);
+  /* Framer "spring, duration .4, bounce 0" ≈ this curve over ~.6s */
+  --spring0:cubic-bezier(.25,1,.5,1);
+  --dur:.6s;
+  --pop:cubic-bezier(.34,1.56,.64,1);
+  --font:"Geist",system-ui,-apple-system,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.wrap{width:min(906px,100% - 32px);margin-inline:auto}
+section{padding-block:72px}
+h1,h2,h3{font-family:var(--font);letter-spacing:-.028em;color:var(--ink)}
+h2{font-size:clamp(34px,5vw,44px);font-weight:700;line-height:1.1}
+
+/* ============ MOTION SYSTEM (values taken from the reference) ============ */
+/* Page-load "appear": fade + offset, staggered by --d */
+.ap{opacity:.001;transform:translate(var(--x,0),var(--y,17px));animation:ap var(--dur) var(--spring0) var(--d,0s) forwards}
+@keyframes ap{to{opacity:1;transform:none}}
+/* Scroll-in: fade + rise. --y defaults to 30px, --s to 1 */
+.rv{opacity:0;transform:translateY(var(--y,30px)) scale(var(--s,1));transition:opacity var(--dur) var(--spring0),transform var(--dur) var(--spring0);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* ============ FLOATING NAV ============ */
+.dock{position:fixed;top:20px;left:50%;z-index:50;display:flex;align-items:center;gap:4px;padding:5px;background:var(--surface);border-radius:100px;box-shadow:var(--shadow-float);
+  opacity:.001;transform:translateX(-50%) perspective(1200px) translateY(-20px) rotateX(-50deg) scale(.9);animation:navIn var(--dur) var(--spring0) forwards}
+@keyframes navIn{to{opacity:1;transform:translateX(-50%) perspective(1200px)}}
+.dock .me{width:0;height:36px;border-radius:50%;opacity:0;transform:scale(.4);transition:width .5s var(--pop),opacity .4s,transform .5s var(--pop),margin .5s;position:relative;flex:none}
+.dock.scrolled .me{width:36px;opacity:1;transform:none;margin-right:2px}
+.dock .me .av{width:100%;height:100%}
+.dock .me::after{content:"";position:absolute;right:1px;bottom:1px;width:8px;height:8px;border-radius:50%;background:var(--green);border:2px solid var(--surface)}
+.dock a.ico{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:var(--ink);transition:color .25s;position:relative}
+.dock a.ico:hover{color:var(--accent)}
+.dock a.ico svg{width:18px;height:18px}
+/* red tooltip with diamond pointer: scale .4 -> 1 */
+.dock a.ico .tip{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%) scale(.4);transform-origin:50% 0;background:var(--accent);color:#fff;font:500 12px var(--font);padding:5px 10px;border-radius:100px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .4s var(--pop)}
+.dock a.ico .tip::before{content:"";position:absolute;top:-3px;left:50%;width:8px;height:8px;background:var(--accent);border-radius:2px;transform:translateX(-50%) rotate(45deg)}
+.dock a.ico:hover .tip{opacity:1;transform:translateX(-50%) scale(1)}
+.dock .cta{display:flex;white-space:nowrap;align-items:center;gap:6px;height:38px;padding:0 14px 0 8px;border-radius:100px;background:var(--ink);color:#fff;font:600 13px var(--font);transition:transform .35s var(--pop)}
+.dock .cta:hover{transform:scale(1.04)}
+.dock .cta i{width:22px;height:22px;border-radius:50%;border:2px solid #f096e4;display:grid;place-items:center;font-style:normal;font-size:11px;color:#f096e4}
+
+/* ============ BUTTONS (text roll + shine) ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:100px;font:600 15px var(--font);position:relative;overflow:hidden;transition:transform .35s var(--pop),box-shadow .3s;isolation:isolate}
+.btn-dark{background:linear-gradient(180deg,#3c4048,#1b202a);color:#fff;box-shadow:var(--shadow-btn)}
+.btn-ghost{border:1px solid #c9ccd2;color:var(--ink);background:transparent}
+.btn-light{background:linear-gradient(100deg,#fcfcfd 0%,#d9dce1 60%,#a8adb6 100%);color:var(--ink);box-shadow:var(--shadow-btn)}
+.btn:hover{transform:scale(1.03)}
+.btn:active{transform:scale(.97)}
+.btn .roll{display:block;height:1.2em;overflow:hidden;line-height:1.2}
+.btn .roll span{display:block;transition:transform .45s var(--spring0)}
+.btn:hover .roll span{transform:translateY(-100%)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--spring0);z-index:-1}
+.btn:hover::after{transform:translateX(120%)}
+
+/* ============ AVATAR PLACEHOLDERS ============ */
+.av{border-radius:50%;display:grid;place-items:center;font:600 14px var(--font);color:#fff;flex:none}
+.g1{background:linear-gradient(135deg,#eb495b,#f59aa5)}
+.g2{background:linear-gradient(135deg,#3c4048,#8a919e)}
+.g3{background:linear-gradient(135deg,#6b7a99,#c2cbe0)}
+.g4{background:linear-gradient(135deg,#1b202a,#5a6170)}
+.g5{background:linear-gradient(135deg,#b07d62,#e8c5ad)}
+
+/* ============ HERO ============ */
+.hero{padding-top:140px;padding-bottom:110px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border:1px solid var(--green);border-radius:100px;color:var(--green);font:500 12px var(--font)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(102,187,106,.6)}50%{box-shadow:0 0 0 5px rgba(102,187,106,0)}}
+.hero h1{font-size:clamp(36px,7vw,64px);font-weight:700;line-height:1.25;margin-top:26px;letter-spacing:-1.8px}
+.hero .line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.hero .line>span{display:inline-flex;align-items:center}
+.chip{height:clamp(44px,6vw,56px);padding:0 clamp(14px,2vw,22px);background:var(--surface);border-radius:100px;font-size:clamp(20px,3.2vw,30px);font-weight:600;letter-spacing:-.6px;box-shadow:var(--shadow-soft)}
+.pill-img{display:inline-block;flex:none;width:clamp(52px,7vw,72px);height:clamp(44px,6vw,56px);border-radius:100px;overflow:hidden;box-shadow:var(--shadow-btn);position:relative}
+.pill-img img,.pill-img .av{width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .5s var(--spring0)}
+/* hover: photo zooms inside the pill */
+.pill-img:hover img,.pill-img:hover .av{transform:scale(1.12)}
+.me-pill{background:var(--accent)}
+.av{overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+/* vertical image ticker inside a pill (holds, then slides up to the next image) */
+.tick .reel{display:flex;flex-direction:column;height:100%;transition:transform .7s var(--spring0)}
+.tick .reel img{flex:none;height:100%}
+.me-wrap{position:relative;gap:10px 12px}
+.avatar-wrap{position:relative;display:inline-flex}
+
+/* "Read my story" bubble: pops in from scale .3 at 2.3s, tail points at the avatar */
+.bubble-wrap{position:absolute;left:52%;bottom:calc(100% + 12px);z-index:5;transform-origin:0 100%;opacity:0;transform:scale(.3);animation:bubbleIn .45s var(--pop) 2.3s forwards}
+@keyframes bubbleIn{to{opacity:1;transform:scale(1)}}
+.bubble{display:block;white-space:nowrap;background:var(--accent);color:#fff;font:600 13px/1 var(--font);letter-spacing:0;padding:8px 13px;border-radius:100px;box-shadow:0 6px 16px -6px rgba(235,73,91,.55);transition:transform .35s var(--pop),background .2s}
+.bubble:hover{transform:scale(1.06);background:#e0384b}
+.bubble:active{transform:scale(.96)}
+.tail{position:absolute;left:-7px;bottom:-13px;width:15px;height:15px;color:var(--accent);pointer-events:none}
+
+/* ============ STORY POPUP ============ */
+.story{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;visibility:hidden;pointer-events:none;transition:visibility 0s .45s}
+.story.open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.story-bg{position:absolute;inset:0;background:rgba(241,241,243,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .4s var(--spring0)}
+.story.open .story-bg{opacity:1}
+/* card grows out of the bubble: same scale .3 -> 1 pop, origin set from the bubble's position */
+.story-card{position:relative;width:min(540px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:var(--radius-xl);padding:26px;box-shadow:var(--shadow-float);
+  opacity:0;transform:scale(.3);transform-origin:var(--ox,50%) var(--oy,0%);transition:transform .35s cubic-bezier(.5,0,.75,0),opacity .25s .08s}
+.story.open .story-card{opacity:1;transform:none;transition:transform .6s var(--pop),opacity .2s}
+.story-x{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-btn);transition:transform .4s var(--pop);z-index:2}
+.story-x:hover{transform:rotate(90deg) scale(1.08)}
+.story-x svg{width:14px;height:14px}
+/* contents use the site's appear motion: y 17 -> 0, staggered */
+.s-in{opacity:0;transform:translateY(17px);transition:opacity .25s,transform .25s}
+.story.open .s-in{opacity:1;transform:none;transition:opacity .5s var(--spring0),transform .5s var(--spring0);transition-delay:calc(.18s + var(--i)*.06s)}
+.s-head{display:flex;align-items:center;gap:14px;padding-right:44px}
+.s-head .pill-img{width:76px;height:58px}
+.s-head h3{font-size:24px;font-weight:700;letter-spacing:-.6px}
+.s-head small{display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:13px;margin-top:3px}
+.s-head small i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)}
+.story-card>p{color:var(--ink-2);line-height:1.65;font-size:15px;margin-top:18px}
+.s-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.s-stats div{background:var(--bg);border-radius:20px;padding:14px}
+.s-stats b{display:block;font:700 28px var(--font);letter-spacing:-1px;color:var(--ink)}
+.s-stats span{font-size:12px;color:var(--ink-2)}
+.story-card h4{font:600 16px var(--font);margin:24px 0 12px;color:var(--ink)}
+.s-time{list-style:none;display:flex;flex-direction:column;gap:10px}
+.s-time li{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:20px;padding:12px 14px}
+.s-time .yr{flex:none;background:var(--ink);color:#fff;font:600 11px var(--font);padding:5px 9px;border-radius:100px;margin-top:1px}
+.s-time b{display:block;font:600 14px var(--font);color:var(--ink)}
+.s-time small{font-size:13px;color:var(--ink-2);line-height:1.5}
+.s-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+body.locked{overflow:hidden}
+@media (max-width:480px){.s-stats b{font-size:22px}.story-card{padding:20px}}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:34px}
+.proof{display:flex;align-items:center;gap:10px;margin-left:4px}
+.stack{display:flex}
+.stack .av{width:38px;height:38px;border:2px solid var(--bg);margin-left:-10px}
+.stack .av:first-child{margin-left:0}
+.proof b{font:600 12px var(--font);display:flex;align-items:center;gap:6px}
+.dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.proof small{display:block;color:var(--ink-2);font-size:12px;margin-top:2px}
+
+/* ============ SECTION HEAD ============ */
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:32px}
+.head a{font:600 15px var(--font);position:relative}
+.head a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--spring0)}
+.head a:hover::after{transform:scaleX(1);transform-origin:left}
+
+/* ============ PROJECTS ============ */
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{position:relative;border-radius:var(--radius-xl);overflow:hidden;aspect-ratio:.81;background:#ddd;border:3px solid var(--surface);box-shadow:var(--shadow-soft)}
+.card img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transition:transform .8s var(--spring0)}
+.card:hover img{transform:scale(1.08)}
+.card .bar{position:absolute;left:0;right:0;top:0;padding:22px 24px;background:rgba(252,252,253,.96);border-radius:29px;z-index:2}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .bar h3{font-size:18px;font-weight:600;flex:1}
+.card .year{font:500 12px var(--font);color:var(--muted);opacity:0;transform:translateX(10px);transition:all .4s var(--spring0)}
+.card:hover .year{opacity:1;transform:none}
+/* arrow grows into a pill on hover */
+.card .arrow{width:26px;transition:width .45s var(--spring0),transform .45s var(--spring0)}
+.card:hover .arrow{width:38px}
+.card .meta{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--spring0)}
+.card .meta>div{overflow:hidden}
+.card .meta .row{padding-top:12px;opacity:0;transition:opacity .4s .05s}
+.card:hover .meta{grid-template-rows:1fr}
+.card:hover .meta .row{opacity:1}
+.client{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:100px;padding:3px 10px 3px 3px;font:500 12px var(--font)}
+.client .av{width:22px;height:22px;font-size:10px}
+.card .cat{font-size:12px;color:var(--muted)}
+.arrow{height:26px;width:26px;border-radius:100px;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;transition:transform .45s var(--pop)}
+.arrow svg{width:12px;height:12px}
+
+/* ============ SPLIT (services / faq) ============ */
+.split{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start}
+.split .side{position:sticky;top:110px}
+.split .side p{color:var(--ink-2);line-height:1.6;margin:14px 0 24px;font-size:15px}
+.acc{display:flex;flex-direction:column;gap:22px}
+.item{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);overflow:hidden}
+.item>button{width:100%;display:flex;align-items:center;gap:14px;padding:22px;text-align:left}
+.num{width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:500 11px var(--font);color:var(--ink-2);flex:none}
+.item h3{font-size:18px;font-weight:600;flex:1;letter-spacing:-.3px}
+.faq .item h3{font-size:15px}
+.tog{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;box-shadow:var(--shadow-btn);transition:transform .5s var(--pop)}
+.tog svg{width:12px;height:12px}
+.item.open .tog{transform:rotate(45deg)}
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--spring0)}
+.item.open .body{grid-template-rows:1fr}
+.body>div{overflow:hidden}
+.body .in{padding:0 22px 24px 62px}
+.faq .body .in{padding-left:22px}
+.body p{color:var(--ink-2);line-height:1.6;font-size:15px;opacity:0;transition:opacity .4s .1s}
+.item.open .body p{opacity:1}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.tags span{background:var(--muted);color:#fff;font:600 11px var(--font);padding:6px 9px;border-radius:8px;opacity:0;transform:translateY(8px);transition:all .4s var(--spring0);transition-delay:calc(.15s + var(--i)*.05s)}
+.item.open .tags span{opacity:1;transform:none}
+/* fanned thumbnails: rotations -10 / 9 / -2 deg like the reference */
+.fan{display:flex;height:0;transition:height .5s var(--spring0)}
+.item.open .fan{height:100px;margin-bottom:18px}
+.fan div{width:86px;height:92px;border-radius:12px;overflow:hidden;border:3px solid var(--surface);box-shadow:var(--shadow-btn);margin-right:-12px;opacity:0;transform:translateY(40px) rotate(0);transition:all .6s var(--pop);transition-delay:calc(.05s + var(--i)*.06s)}
+.fan div img{width:100%;height:100%;object-fit:cover}
+.item.open .fan div{opacity:1;transform:translateY(0) rotate(var(--r))}
+
+/* ============ TOOLS ============ */
+.tools{text-align:center}
+.stage{position:relative;margin:40px auto 0;width:min(560px,100%);aspect-ratio:16/10;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-float);background:#1e1f24;--y:40px;--s:.8}
+.stage .tb{height:22px;background:#2a2b31;display:flex;align-items:center;gap:5px;padding:0 9px;position:relative;z-index:2}
+.stage .tb i{width:7px;height:7px;border-radius:50%}.stage .tb i:nth-child(1){background:#ff5f57}.stage .tb i:nth-child(2){background:#febc2e}.stage .tb i:nth-child(3){background:#28c840}
+/* one screen per tool, slides in from x:-300 */
+.screen{position:absolute;inset:22px 0 0;display:grid;grid-template-columns:22% 1fr 18%;opacity:0;transform:translateX(-300px);transition:opacity .5s var(--spring0),transform .6s var(--spring0)}
+.screen.on{opacity:1;transform:none}
+.screen.out{opacity:0;transform:translateX(300px)}
+.screen .pn{background:#26272d;padding:10px 8px;display:flex;flex-direction:column;gap:6px}
+.screen .pn i{height:6px;border-radius:3px;background:#3a3c44;width:var(--w)}
+.screen .art{display:grid;place-items:center}
+.screen .frame{width:62%;aspect-ratio:3/4;border-radius:6px;background:linear-gradient(160deg,#111 0%,#2c2f38 100%);padding:12px;display:flex;flex-direction:column;gap:7px}
+.screen .frame b{display:block;height:12px;width:60%;background:#fff;border-radius:3px}
+.screen .frame b+b{width:85%;height:8px;background:#9aa0ab}
+.screen .frame em{margin-top:auto;height:40%;border-radius:4px;background:var(--c)}
+.apps{display:inline-flex;gap:8px;padding:8px;margin-top:-26px;position:relative;z-index:3;background:var(--surface);border-radius:22px;box-shadow:var(--shadow-float);--y:70px;--s:.7}
+.app{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 15px var(--font);opacity:.8;transition:transform .4s var(--pop),opacity .3s;cursor:pointer}
+.app.on{transform:scale(1.2);opacity:1}
+
+/* ============ TESTIMONIALS ============ */
+.tst{text-align:center;overflow:hidden}
+.carousel{position:relative;height:330px;margin-top:40px;cursor:grab;touch-action:pan-y;user-select:none}
+.carousel.drag{cursor:grabbing}
+.q{position:absolute;top:0;left:50%;width:min(364px,82vw);min-height:300px;background:var(--surface);border-radius:var(--radius-lg);padding:28px;text-align:left;display:flex;flex-direction:column;box-shadow:var(--shadow-soft);transition:transform .6s var(--spring0),opacity .6s var(--spring0)}
+.carousel.drag .q{transition:none}
+.q .mark{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);border:1px solid rgba(235,73,91,.25);color:var(--accent);display:grid;place-items:center;font:600 20px Georgia,serif}
+.q p{margin-top:20px;line-height:1.6;color:var(--ink-2);font-size:15px}
+.q .who{margin-top:auto;display:inline-flex;align-items:center;gap:10px;background:var(--bg);border-radius:100px;padding:5px 18px 5px 5px;align-self:flex-start}
+.q .who .av{width:40px;height:40px}
+.q .who b{font:600 13px var(--font);display:block}.q .who small{font-size:12px;color:var(--ink-2)}
+.ctrl{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px}
+.ctrl button.nav{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:transform .35s var(--pop)}
+.ctrl button.nav:hover{transform:scale(1.15)}
+.ctrl svg{width:12px;height:12px}
+.pips{display:flex;gap:6px}
+.pips i{width:6px;height:6px;border-radius:6px;background:#c9ccd2;transition:width .4s var(--spring0),background .3s}
+.pips i.on{width:18px;background:var(--accent)}
+
+/* ============ MARQUEE ============ */
+.marquee{margin-top:56px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.track{display:flex;gap:72px;width:max-content;animation:slide 30s linear infinite}
+.track span{font:700 20px var(--font);color:#9da2ab;letter-spacing:-.5px;white-space:nowrap;display:flex;align-items:center;gap:8px;opacity:.5;transition:opacity .3s}
+.track span:hover{opacity:1}
+.track span svg{width:22px;height:22px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ============ PRICING ============ */
+.pricing h2{text-align:center;margin-bottom:40px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.plan{border-radius:var(--radius-xl);background:var(--surface);border:3px solid var(--surface);box-shadow:var(--shadow-soft);overflow:hidden}
+.plan .top{background:var(--bg);padding:28px 26px;border-radius:29px}
+.plan .top h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.plan .top p{margin-top:12px;color:var(--ink-2);line-height:1.55;font-size:15px}
+.plan .bot{padding:26px}
+.plan small{font:500 12px var(--font);color:var(--ink-2)}
+.price{display:flex;align-items:baseline;gap:4px;margin:10px 0 16px}
+.price b{font:700 40px var(--font);letter-spacing:-1.5px}
+.price span{font-size:12px;color:var(--ink-2)}
+.plan .btn{width:100%}
+.plan h4{font:600 16px var(--font);margin:24px 0 10px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.plan li{display:flex;gap:9px;font-size:13px;color:var(--ink-2)}
+.plan li::before{content:"✓";font-size:12px}
+.plan.dark{background:linear-gradient(160deg,#3c4048,#1b202a);border-color:#2a2f38;color:#fff;box-shadow:var(--shadow-btn)}
+.plan.dark .top{background:#1b202a}
+.plan.dark .top h3,.plan.dark h4,.plan.dark .price b{color:#fff}
+.plan.dark p,.plan.dark small,.plan.dark li,.plan.dark .price span{color:#d6d9de}
+.best{display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:#fff;font:600 11px var(--font);padding:5px 9px;border-radius:100px}
+.best::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;animation:pulseW 1.6s infinite}
+@keyframes pulseW{50%{opacity:.3}}
+.undecided{text-align:center;margin-top:36px;font:500 15px var(--font);color:var(--ink-2);line-height:1.5}
+.undecided b{color:var(--ink)}.undecided a{color:var(--accent)}
+
+/* ============ BLOG ============ */
+.posts{display:flex;flex-direction:column;gap:22px}
+.post{display:flex;align-items:center;gap:16px;padding:14px 22px 14px 14px;background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft)}
+.post .th{width:92px;height:40px;border-radius:12px;overflow:hidden;flex:none}
+/* thumbnail sits at scale 1.1 and settles to 1 on hover */
+.post .th img{width:100%;height:100%;object-fit:cover;transform:scale(1.1);transition:transform .6s var(--spring0)}
+.post:hover .th img{transform:scale(1)}
+.post h3{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.post small{display:flex;align-items:center;gap:8px;font:500 12px var(--font);color:var(--ink-2);margin-top:4px}
+.post small i{width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.post .arrow{margin-left:auto}
+.post:hover .arrow{transform:rotate(-45deg)}
+
+/* ============ FOOTER CTA ============ */
+.cta-box{border-radius:var(--radius-xl);background:linear-gradient(135deg,#3c4048,#1b202a);padding:64px 24px 60px;text-align:center;box-shadow:var(--shadow-btn);position:relative;overflow:hidden}
+.cta-box h2{color:#fff;font-size:clamp(40px,7vw,64px);position:relative}
+/* letter-by-letter: opacity 0, blur 10px, y 10 */
+.cta-box h2 .ch{display:inline-block;opacity:.001;filter:blur(10px);transform:translateY(10px);transition:opacity .5s var(--spring0),filter .5s var(--spring0),transform .5s var(--spring0);transition-delay:calc(var(--i)*.035s)}
+.cta-box.in h2 .ch{opacity:1;filter:blur(0);transform:none}
+.cta-row{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:26px;position:relative;flex-wrap:wrap}
+.soc{width:40px;height:40px;border-radius:50%;background:rgba(252,252,253,.12);color:#fff;display:grid;place-items:center;transition:transform .35s var(--pop),background .25s}
+.soc:hover{transform:scale(1.1);background:rgba(252,252,253,.22)}
+.soc svg{width:17px;height:17px}
+.flinks{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin-top:56px;position:relative}
+.flinks a{color:#d6d9de;font-size:13px;transition:color .2s}
+.flinks a:hover{color:#fff}
+.credit{text-align:center;font-size:13px;color:var(--ink-2);padding:36px 0 56px}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:760px){
+  section{padding-block:56px}
+  .projects,.plans{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split .side{position:static}
+  .body .in{padding-left:22px}
+  .proof{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="dock" id="dock">
+  <div class="me"><div class="av"><img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Riya Kapoor"></div></div>
+  <a class="ico" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/></svg><span class="tip">Home</span></a>
+  <a class="ico" href="#work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg><span class="tip">Projects</span></a>
+  <a class="ico" href="#blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M15 4l5 5L9 20H4v-5z"/></svg><span class="tip">Blog</span></a>
+  <a class="ico" href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><span class="tip">Contact</span></a>
+  <a class="cta" href="#contact"><i>✦</i>Hire me</a>
+</nav>
+
+<main id="top">
+
+<!-- ============ HERO (appear timings match the reference) ============ -->
+<section class="hero wrap">
+  <span class="badge ap" style="--d:0s"><i></i>Open to new projects</span>
+  <h1>
+    <span class="line">
+      <span class="ap" style="--d:1.2s">Hey, I'm</span>
+      <span class="ap me-wrap" style="--d:1.3s">
+        <span class="avatar-wrap">
+          <span class="pill-img me-pill"><img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Riya Kapoor"></span>
+          <span class="bubble-wrap">
+            <button class="bubble" id="storyBtn" type="button" aria-haspopup="dialog" aria-controls="story">Read my story</button>
+            <svg class="tail" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5h8.5L3 13.5z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+          </span>
+        </span>
+        <span class="chip">Riya Kapoor</span>
+      </span>
+    </span>
+    <span class="line">
+      <span class="ap" style="--d:1.4s">a</span>
+      <span class="ap" style="--d:1.5s;gap:10px"><span class="pill-img tick"><span class="reel"><img src="https://picsum.photos/seed/desk42/160/120" alt=""><img src="https://picsum.photos/seed/sketch9/160/120" alt=""><img src="https://picsum.photos/seed/phone31/160/120" alt=""></span></span><span class="chip">Product designer</span></span>
+      <span class="ap" style="--d:1.6s">in</span>
+      <span class="ap" style="--d:1.7s;gap:10px"><span class="pill-img tick"><span class="reel"><img src="https://picsum.photos/seed/city77/160/120" alt=""><img src="https://picsum.photos/seed/sea12/160/120" alt=""><img src="https://picsum.photos/seed/street5/160/120" alt=""></span></span><span class="chip">Mumbai</span></span>
+    </span>
+    <span class="line"><span class="ap" style="--d:1.7s">Turning ideas into clear, useful design.</span></span>
+  </h1>
+  <div class="hero-cta">
+    <a class="btn btn-dark ap" style="--d:1.8s;--y:20px" href="#work"><span class="roll"><span>See work</span><span>See work</span></span></a>
+    <a class="btn btn-ghost ap" style="--d:1.9s;--y:20px" href="#pricing"><span class="roll"><span>Pricing</span><span>Pricing</span></span></a>
+    <div class="proof">
+      <div class="stack"><span class="av ap" style="--d:2s;--x:20px;--y:0px"><img src="https://randomuser.me/api/portraits/men/32.jpg" alt=""></span><span class="av ap" style="--d:2.1s;--x:20px;--y:0px"><img src="https://randomuser.me/api/portraits/women/44.jpg" alt=""></span><span class="av ap" style="--d:2.2s;--x:20px;--y:0px"><img src="https://randomuser.me/api/portraits/men/75.jpg" alt=""></span></div>
+      <div class="ap" style="--d:2.3s;--x:20px;--y:0px"><b>5.0/5 <span class="dots"><i></i><i></i><i></i><i></i><i></i></span></b><small>40+ projects shipped</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section class="wrap" id="work">
+  <div class="head ap" style="--d:2.4s;--y:90px"><h2>Work /</h2><a href="#work">View all</a></div>
+  <div class="projects">
+    <a class="card" href="#">
+      <img src="https://picsum.photos/seed/proj-north/700/860" alt="">
+      <div class="bar">
+        <div class="row"><h3>Northwind</h3><span class="year">2025</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        <div class="meta"><div><div class="row"><span class="client"><span class="av g2">N</span>Northwind</span><span class="cat">Product design</span></div></div></div>
+      </div>
+    </a>
+    <a class="card" href="#">
+      <img src="https://picsum.photos/seed/proj-ember/700/860?grayscale" alt="">
+      <div class="bar">
+        <div class="row"><h3>Ember</h3><span class="year">2025</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        <div class="meta"><div><div class="row"><span class="client"><span class="av g5">E</span>Ember Studio</span><span class="cat">Brand + web</span></div></div></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="wrap split" id="services">
+  <div class="side">
+    <h2>Services</h2>
+    <p>I take ideas from a rough sketch to a finished product, with design that is easy to use and easy to trust.</p>
+    <a class="btn btn-dark rv" href="#contact"><span class="roll"><span>Start a project</span><span>Start a project</span></span></a>
+  </div>
+  <div class="acc" data-acc>
+    <div class="item open rv">
+      <button><span class="num">01</span><h3>Product &amp; UI design</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button>
+      <div class="body"><div><div class="in">
+        <div class="fan"><div style="--i:0;--r:-10deg"><img src="https://picsum.photos/seed/s1a/200/220" alt=""></div><div style="--i:1;--r:9deg"><img src="https://picsum.photos/seed/s1b/200/220" alt=""></div><div style="--i:2;--r:-2deg"><img src="https://picsum.photos/seed/s1c/200/220" alt=""></div></div>
+        <p>Clean, intuitive interfaces for web and mobile, built around how people actually use them.</p>
+        <div class="tags"><span style="--i:0">User flows</span><span style="--i:1">Wireframes</span><span style="--i:2">UI design</span><span style="--i:3">Prototyping</span></div>
+      </div></div></div>
+    </div>
+    <div class="item rv" style="--d:.1s">
+      <button><span class="num">02</span><h3>Brand identity</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button>
+      <div class="body"><div><div class="in">
+        <div class="fan"><div style="--i:0;--r:-10deg"><img src="https://picsum.photos/seed/s2a/200/220" alt=""></div><div style="--i:1;--r:9deg"><img src="https://picsum.photos/seed/s2b/200/220" alt=""></div><div style="--i:2;--r:-2deg"><img src="https://picsum.photos/seed/s2c/200/220" alt=""></div></div>
+        <p>Logos, type and colour systems that give a brand one clear, recognisable voice.</p>
+        <div class="tags"><span style="--i:0">Logo</span><span style="--i:1">Visual identity</span><span style="--i:2">Guidelines</span></div>
+      </div></div></div>
+    </div>
+    <div class="item rv" style="--d:.2s">
+      <button><span class="num">03</span><h3>Motion &amp; social content</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button>
+      <div class="body"><div><div class="in">
+        <div class="fan"><div style="--i:0;--r:-10deg"><img src="https://picsum.photos/seed/s3a/200/220" alt=""></div><div style="--i:1;--r:9deg"><img src="https://picsum.photos/seed/s3b/200/220" alt=""></div><div style="--i:2;--r:-2deg"><img src="https://picsum.photos/seed/s3c/200/220" alt=""></div></div>
+        <p>Short-form motion, reels and carousels that explain an idea in seconds.</p>
+        <div class="tags"><span style="--i:0">Reels</span><span style="--i:1">Motion graphics</span><span style="--i:2">Carousels</span></div>
+      </div></div></div>
+    </div>
+    <div class="item rv" style="--d:.3s">
+      <button><span class="num">04</span><h3>Websites</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button>
+      <div class="body"><div><div class="in">
+        <div class="fan"><div style="--i:0;--r:-10deg"><img src="https://picsum.photos/seed/s4a/200/220" alt=""></div><div style="--i:1;--r:9deg"><img src="https://picsum.photos/seed/s4b/200/220" alt=""></div><div style="--i:2;--r:-2deg"><img src="https://picsum.photos/seed/s4c/200/220" alt=""></div></div>
+        <p>Fast, responsive sites with careful motion, built in Framer or code.</p>
+        <div class="tags"><span style="--i:0">Framer</span><span style="--i:1">Responsive</span><span style="--i:2">SEO basics</span></div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section class="wrap tools">
+  <h2>My toolkit</h2>
+  <div class="stage rv" id="stage">
+    <div class="tb"><i></i><i></i><i></i></div>
+  </div>
+  <br>
+  <div class="apps rv" id="apps" style="--d:.15s">
+    <span class="app on" data-c="linear-gradient(135deg,#0a7cff,#7fc1ff)" style="background:#0a7cff">Fr</span>
+    <span class="app" data-c="linear-gradient(135deg,#f24e1e,#a259ff,#1abcfe)" style="background:#1e1e1e">Fg</span>
+    <span class="app" data-c="linear-gradient(135deg,#ff6ad5,#6a8bff,#5af0c8)" style="background:linear-gradient(135deg,#ff6ad5,#6a8bff,#5af0c8)">Ae</span>
+    <span class="app" data-c="linear-gradient(135deg,#001e36,#31a8ff)" style="background:#001e36;color:#31a8ff">Ps</span>
+    <span class="app" data-c="linear-gradient(135deg,#330000,#ff9a00)" style="background:#330000;color:#ff9a00">Ai</span>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="tst">
+  <h2>Kind words</h2>
+  <div class="carousel" id="car">
+    <div class="q"><span class="mark">“</span><p>Quick, thoughtful and easy to work with. The new app flow cut our support tickets in half.</p><span class="who"><span class="av"><img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Rohan M."></span><span><b>Rohan M.</b><small>Founder, Northwind</small></span></span></div>
+    <div class="q"><span class="mark">“</span><p>The brand finally feels like us. Every piece now looks like it belongs together.</p><span class="who"><span class="av"><img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sara K."></span><span><b>Sara K.</b><small>Creative Lead, Ember</small></span></span></div>
+    <div class="q"><span class="mark">“</span><p>Our reels went from generic to genuinely watchable. Engagement is up every month.</p><span class="who"><span class="av"><img src="https://randomuser.me/api/portraits/men/75.jpg" alt="Karan P."></span><span><b>Karan P.</b><small>Marketing Head</small></span></span></div>
+    <div class="q"><span class="mark">“</span><p>Clear communication, sharp ideas and always on time. I'd hire again without a second thought.</p><span class="who"><span class="av"><img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Nisha D."></span><span><b>Nisha D.</b><small>Product Manager</small></span></span></div>
+    <div class="q"><span class="mark">“</span><p>Took a messy brief and turned it into a website our whole team is proud of.</p><span class="who"><span class="av"><img src="https://randomuser.me/api/portraits/men/41.jpg" alt="Arjun T."></span><span><b>Arjun T.</b><small>Startup Founder</small></span></span></div>
+  </div>
+  <div class="ctrl"><button class="nav" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 6l-6 6 6 6"/></svg></button><span class="pips" id="pips"></span><button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="wrap marquee">
+    <div class="track" id="track">
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>Northwind</span>
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l10 18H2z"/></svg>Ember</span>
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="5"/></svg>Halcyon</span>
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>Polaris</span>
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zM13 13h7v7h-7z"/></svg>Quadra</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="8"/></svg>Orbit</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="wrap pricing" id="pricing">
+  <h2>Pricing</h2>
+  <div class="plans">
+    <div class="plan rv">
+      <div class="top"><h3>Per project</h3><p>One-off work like a website, app screens or a brand identity.</p></div>
+      <div class="bot">
+        <small>Starting from</small>
+        <div class="price"><b>₹75,000</b><span>/project</span></div>
+        <a class="btn btn-ghost" href="#contact"><span class="roll"><span>Get started</span><span>Get started</span></span></a>
+        <h4>What you get</h4>
+        <ul><li>Custom design for web or mobile</li><li>Kick-off call and strategy session</li><li>Two rounds of revisions</li><li>All source files handed over</li><li>Timeline: 2 to 4 weeks</li></ul>
+      </div>
+    </div>
+    <div class="plan dark rv" style="--d:.1s">
+      <div class="top"><h3><span class="best">Popular</span>Monthly retainer</h3><p>Ongoing design support for teams that ship every week.</p></div>
+      <div class="bot">
+        <small>Starting from</small>
+        <div class="price"><b>₹50,000</b><span>/month</span></div>
+        <a class="btn btn-light" href="#contact"><span class="roll"><span>Subscribe</span><span>Subscribe</span></span></a>
+        <h4>What you get</h4>
+        <ul><li>Up to 20 design hours a month</li><li>Websites, social and brand assets</li><li>Priority turnaround</li><li>Monthly planning call</li><li>Pause or cancel anytime</li></ul>
+      </div>
+    </div>
+  </div>
+  <p class="undecided"><b>Not sure which fits?</b><br><a href="#contact">Message me</a> and we'll work it out together.</p>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="wrap split faq">
+  <div class="side">
+    <h2>FAQs</h2>
+    <p>Quick answers to what people usually ask before we start.</p>
+  </div>
+  <div class="acc" data-acc>
+    <div class="item open rv" style="--y:20px"><button><h3>How do we get started?</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="body"><div><div class="in"><p>Send a short brief by email or the contact link. I reply within a day to set up a call.</p></div></div></div></div>
+    <div class="item rv" style="--y:20px;--d:.08s"><button><h3>How long does a project take?</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="body"><div><div class="in"><p>Most projects take two to four weeks, depending on scope and feedback speed.</p></div></div></div></div>
+    <div class="item rv" style="--y:20px;--d:.16s"><button><h3>Can you work with our existing brand?</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="body"><div><div class="in"><p>Yes. I can extend your current brand or refresh it, whichever serves your goals.</p></div></div></div></div>
+    <div class="item rv" style="--y:20px;--d:.24s"><button><h3>What if I need more revisions?</h3><span class="tog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="body"><div><div class="in"><p>Extra rounds are available at an hourly rate, agreed up front.</p></div></div></div></div>
+  </div>
+</section>
+
+<!-- ============ BLOG ============ -->
+<section class="wrap" id="blog">
+  <div class="head"><h2>Notes /</h2><a href="#blog">View all</a></div>
+  <div class="posts">
+    <a class="post rv" href="#"><span class="th"><img src="https://picsum.photos/seed/post1/200/90" alt=""></span><span><h3>Why motion should explain, not decorate</h3><small>Nov 12, 2026 <i></i> 5 min read</small></span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="post rv" href="#" style="--d:.1s"><span class="th"><img src="https://picsum.photos/seed/post2/200/90" alt=""></span><span><h3>Designing for trust in finance products</h3><small>Oct 28, 2026 <i></i> 6 min read</small></span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="post rv" href="#" style="--d:.2s"><span class="th"><img src="https://picsum.photos/seed/post3/200/90" alt=""></span><span><h3>A simple system for consistent social posts</h3><small>Sep 30, 2026 <i></i> 4 min read</small></span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  </div>
+</section>
+
+<!-- ============ CTA / FOOTER ============ -->
+<section class="wrap" id="contact">
+  <div class="cta-box" id="ctaBox">
+    <h2 data-letters>Let's build something</h2>
+    <div class="cta-row">
+      <a class="btn btn-light" href="mailto:hello@riyakapoor.design"><span class="roll"><span>Book a call</span><span>Book a call</span></span></a>
+      <a class="soc" href="#" aria-label="Behance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h5a3 3 0 0 1 0 6H3zM3 12h6a3 3 0 0 1 0 6H3zM14 14h7a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 6.5 2M15 7h5"/></svg></a>
+      <a class="soc" href="#" aria-label="Dribbble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5 6c5 3 11 4 15 3M3.5 14c6-3 12-2 15 5M9 3.5c3 4 5 10 5 17"/></svg></a>
+      <a class="soc" href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
+    </div>
+    <div class="flinks"><a href="#work">Work</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#blog">Notes</a><a href="#contact">Contact</a></div>
+  </div>
+  <p class="credit">© 2026 Riya Kapoor. All rights reserved.</p>
+</section>
+
+</main>
+
+<!-- ============ STORY POPUP ============ -->
+<div class="story" id="story" aria-hidden="true">
+  <div class="story-bg" data-close></div>
+  <div class="story-card" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <button class="story-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="s-head s-in" style="--i:0">
+      <span class="pill-img me-pill"><img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Riya Kapoor"></span>
+      <div><h3 id="storyTitle">Riya Kapoor</h3><small><i></i>Product designer · Mumbai</small></div>
+    </div>
+    <p class="s-in" style="--i:1">I started out sketching app ideas in notebooks and never stopped. Today I help teams turn complicated products into simple, friendly experiences people trust.</p>
+    <p class="s-in" style="--i:2">I care about clear words, calm layouts and motion that explains instead of decorates. Most of my work sits where design, brand and storytelling meet.</p>
+    <div class="s-stats s-in" style="--i:3">
+      <div><b data-count="6">0</b><span>Years designing</span></div>
+      <div><b data-count="40" data-suffix="+">0</b><span>Projects shipped</span></div>
+      <div><b data-count="25" data-suffix="+">0</b><span>Happy clients</span></div>
+    </div>
+    <h4 class="s-in" style="--i:4">My journey</h4>
+    <ol class="s-time">
+      <li class="s-in" style="--i:5"><span class="yr">2024</span><span><b>Independent designer</b><small>Product, brand and motion for startups and finance teams.</small></span></li>
+      <li class="s-in" style="--i:6"><span class="yr">2022</span><span><b>Senior product designer</b><small>Led the redesign of a fintech app used by a million people.</small></span></li>
+      <li class="s-in" style="--i:7"><span class="yr">2020</span><span><b>First design role</b><small>Learned the craft shipping websites and social campaigns.</small></span></li>
+    </ol>
+    <div class="s-cta s-in" style="--i:8">
+      <a class="btn btn-dark" href="#contact" data-close><span class="roll"><span>Book a call</span><span>Book a call</span></span></a>
+      <a class="btn btn-ghost" href="#work" data-close><span class="roll"><span>See my work</span><span>See my work</span></span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Footer heading: split into letters for the blur-in reveal */
+  document.querySelectorAll('[data-letters]').forEach(h => {
+    let i = 0;
+    h.innerHTML = [...h.textContent].map(c => c === ' ' ? ' ' : `<span class="ch" style="--i:${i++}">${c}</span>`).join('');
+  });
+
+  /* Once an appear animation finishes, drop it so hover transforms work again */
+  document.querySelectorAll('.ap').forEach(el => el.addEventListener('animationend', e => {
+    if (e.target === el && e.animationName === 'ap') el.classList.remove('ap');
+  }));
+
+  /* Scroll-in reveals */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .2 });
+  document.querySelectorAll('.rv,#ctaBox').forEach(el => io.observe(el));
+
+  /* Nav: avatar slides in after the hero */
+  const dock = document.getElementById('dock');
+  const onScroll = () => dock.classList.toggle('scrolled', scrollY > 260);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* Accordions: one open at a time */
+  document.querySelectorAll('[data-acc]').forEach(acc => {
+    acc.querySelectorAll('.item > button').forEach(b => b.addEventListener('click', () => {
+      const item = b.parentElement, wasOpen = item.classList.contains('open');
+      acc.querySelectorAll('.item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    }));
+  });
+
+  /* Toolkit: each tool has its own screen; hovering a tool slides its screen in from the left */
+  const stage = document.getElementById('stage');
+  const apps = [...document.querySelectorAll('#apps .app')];
+  const widths = [['70%','50%','85%','60%','75%','40%'],['55%','80%','45%','70%'],['65%','40%','90%','55%','60%'],['80%','60%','45%'],['50%','75%','65%','85%']];
+  const screens = apps.map((a, i) => {
+    const s = document.createElement('div');
+    s.className = 'screen' + (i === 0 ? ' on' : '');
+    s.style.setProperty('--c', a.dataset.c);
+    s.innerHTML = `<div class="pn">${widths[i].map(w => `<i style="--w:${w}"></i>`).join('')}</div><div class="art"><div class="frame"><b></b><b></b><em></em></div></div><div class="pn">${widths[(i+2)%5].slice(0,3).map(w => `<i style="--w:${w}"></i>`).join('')}</div>`;
+    stage.appendChild(s); return s;
+  });
+  let activeTool = 0;
+  const setTool = i => {
+    if (i === activeTool) return;
+    const prev = screens[activeTool];
+    prev.classList.remove('on'); prev.classList.add('out');
+    setTimeout(() => prev.classList.remove('out'), 600);
+    screens[i].classList.add('on');
+    apps.forEach((a, j) => a.classList.toggle('on', j === i));
+    activeTool = i;
+  };
+  apps.forEach((a, i) => { a.addEventListener('mouseenter', () => setTool(i)); a.addEventListener('click', () => setTool(i)); });
+
+  /* Testimonials: centre card full size; neighbours scale .8 / opacity .8, origin toward centre. Drag or swipe to move. */
+  const car = document.getElementById('car');
+  const cards = [...car.querySelectorAll('.q')];
+  const pips = document.getElementById('pips');
+  pips.innerHTML = cards.map(() => '<i></i>').join('');
+  let cur = 0, timer, dragX = 0;
+  const gap = () => Math.min(390, innerWidth * .78);
+  const layout = () => {
+    const n = cards.length, g = gap();
+    cards.forEach((c, i) => {
+      let off = ((i - cur) % n + n) % n; if (off > n / 2) off -= n;
+      const abs = Math.abs(off);
+      c.style.transformOrigin = off < 0 ? '100% 50%' : off > 0 ? '0% 50%' : '50% 50%';
+      c.style.transform = `translateX(calc(-50% + ${off * g + dragX}px)) scale(${abs ? .8 : 1})`;
+      c.style.opacity = abs > 1 ? 0 : abs ? .8 : 1;
+      c.style.zIndex = 10 - abs;
+    });
+    [...pips.children].forEach((p, i) => p.classList.toggle('on', i === cur));
+  };
+  const go = d => { cur = (cur + d + cards.length) % cards.length; layout(); restart(); };
+  const restart = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => go(1), 5000); };
+  document.getElementById('next').onclick = () => go(1);
+  document.getElementById('prev').onclick = () => go(-1);
+  let startX = null;
+  car.addEventListener('pointerdown', e => { startX = e.clientX; car.classList.add('drag'); car.setPointerCapture(e.pointerId); clearInterval(timer); });
+  car.addEventListener('pointermove', e => { if (startX === null) return; dragX = e.clientX - startX; layout(); });
+  const end = () => {
+    if (startX === null) return;
+    car.classList.remove('drag');
+    const d = dragX; dragX = 0; startX = null;
+    if (Math.abs(d) > 60) go(d < 0 ? 1 : -1); else { layout(); restart(); }
+  };
+  car.addEventListener('pointerup', end); car.addEventListener('pointercancel', end);
+  addEventListener('resize', layout); layout(); restart();
+
+  /* Hero image pills: hold ~2.5s, slide up to the next image, loop seamlessly */
+  document.querySelectorAll('.tick .reel').forEach((reel, k) => {
+    reel.appendChild(reel.firstElementChild.cloneNode(true));
+    const n = reel.children.length - 1; let i = 0;
+    const step = () => {
+      i++; reel.style.transition = ''; reel.style.transform = `translateY(-${i * 100}%)`;
+      if (i === n) setTimeout(() => { reel.style.transition = 'none'; reel.style.transform = 'translateY(0)'; i = 0; }, 750);
+    };
+    if (!reduce) setTimeout(() => setInterval(step, 3200), 3000 + k * 400);
+  });
+
+  /* Story popup: grows out of the bubble, contents stagger in, stats count up */
+  const story = document.getElementById('story');
+  const card = story.querySelector('.story-card');
+  const storyBtn = document.getElementById('storyBtn');
+  const countUp = () => story.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now(), dur = reduce ? 1 : 1100;
+    const tick = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e) + (p === 1 ? suf : ''); if (p < 1) requestAnimationFrame(tick); };
+    el.textContent = '0'; setTimeout(() => requestAnimationFrame(tick), 350);
+  });
+  const openStory = () => {
+    const b = storyBtn.getBoundingClientRect();
+    const prev = card.style.transition;
+    card.style.transition = 'none'; card.style.transform = 'none';
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--ox', (b.left + b.width / 2 - r.left) + 'px');
+    card.style.setProperty('--oy', (b.top + b.height / 2 - r.top) + 'px');
+    card.style.transform = ''; card.offsetHeight; card.style.transition = prev;
+    card.scrollTop = 0;
+    story.classList.add('open'); story.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    countUp();
+    setTimeout(() => story.querySelector('.story-x').focus({ preventScroll: true }), 50);
+  };
+  const closeStory = () => {
+    if (!story.classList.contains('open')) return;
+    story.classList.remove('open'); story.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    storyBtn.focus({ preventScroll: true });
+  };
+  storyBtn.addEventListener('click', openStory);
+  story.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeStory));
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeStory(); });
+
+  /* Logo marquee: duplicate for a seamless loop */
+  const track = document.getElementById('track'); track.innerHTML += track.innerHTML;
+})();
+</script>
+</body>
+</html>
